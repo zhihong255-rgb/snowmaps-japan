@@ -164,8 +164,14 @@ a{color:inherit;text-underline-offset:3px}
 #here[hidden],#me[hidden],#loc[hidden]{display:none}
 #here b{display:block;font-size:16px}#here span{display:block;font-size:14px}
 #here.warn{background:#5a4300}
+#oimg{display:none;position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none;transition:opacity .15s}
+#map.off #oimg{display:block}#map.off #gc{display:none}#map.off.busy #oimg{opacity:.72}#map.off{background:#f4f8fc}
+#map.plain #routes{display:none}.l.ghost{opacity:0!important}#map.off #legend{display:none}
+#obt{width:auto;min-width:62px;padding:0 10px;font-weight:700;font-size:15px;white-space:nowrap}#obt[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#ocr{position:absolute;z-index:1;left:12px;bottom:calc(6px + var(--sheet,0px));font-size:12px;color:#17211f;background:#ffffffd9;padding:2px 7px;border-radius:5px}#ocr[hidden],#omsg[hidden]{display:none}
+#omsg{position:absolute;z-index:3;left:50%;top:40%;transform:translate(-50%,-50%);width:min(300px,86%);background:#5a4300;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:var(--shade)}
 #loc .c{fill:currentColor;stroke:none}#loc[aria-pressed=true]{color:#1a73ff}#loc.fol{background:#1a73ff;color:#fff}
-@media(max-width:820px){#here{top:66px}#map.busy #here{display:none}}
+@media(max-width:820px){#map.off #ctl{bottom:calc(34px + var(--sheet,0px))}#here{top:66px}#map.busy #here{display:none}}
 </style>
 <meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="雪場地圖"><meta name="theme-color" content="#1b5f9e">
 </head>
@@ -173,13 +179,13 @@ a{color:inherit;text-underline-offset:3px}
 <div id="app">
 <nav id="tabs" role="tablist" aria-label="雪場"></nav>
 <main id="map" aria-label="雪道圖">
-<canvas id="gc" aria-hidden="true"></canvas><svg id="svg" aria-hidden="true"><g id="world"><g id="routes"></g><g id="hi"></g></g></svg>
+<img id="oimg" alt="" referrerpolicy="no-referrer" draggable="false"><canvas id="gc" aria-hidden="true"></canvas><svg id="svg" aria-hidden="true"><g id="world"><g id="routes"></g><g id="hi"></g></g></svg>
 <div id="lab" aria-hidden="true"></div>
 <div id="me" hidden aria-hidden="true"><i></i><u></u></div>
 <button id="here" hidden aria-live="polite"></button>
 <div id="zones" role="group" aria-label="分區"></div>
-<div id="legend"></div>
-<div id="ctl"><button class="fab" id="loc" hidden aria-label="顯示我的位置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle class="c" cx="12" cy="12" r="2.4"/></svg></button><button class="fab" id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="fab" id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="fab" id="zfit" aria-label="看全圖"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<a id="ocr" hidden target="_blank" rel="noopener"></a><div id="omsg" role="status" hidden>官方圖載入不了，先顯示手繪圖。官方圖要連線看過一次，之後離線才看得到。</div><div id="legend"></div>
+<div id="ctl"><button class="fab" id="obt">官方圖</button><button class="fab" id="loc" hidden aria-label="顯示我的位置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle class="c" cx="12" cy="12" r="2.4"/></svg></button><button class="fab" id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="fab" id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="fab" id="zfit" aria-label="看全圖"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 </main>
 <section id="panel" aria-label="雪道與設施"><button id="grip" aria-expanded="false"><span></span></button><div id="scroll"><div id="det" aria-live="polite"></div><div id="rest0"><div id="info"></div><div id="find"><input id="q" type="search" placeholder="搜尋雪道、纜車、餐廳" aria-label="搜尋雪道、纜車、餐廳" autocomplete="off"><div id="kinds" role="group" aria-label="篩選"></div></div><div id="list"></div></div></div></section>
 </div>
@@ -237,19 +243,29 @@ function dseg(x,y,p){let m=1e9;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i]
 function inside(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c}
 const pts=i=>i.x!=null?[[i.x,i.y]]:i.polys?i.polys.flat():i.segs.flatMap(s=>s.p);
 function bounds(l){let a=[1e9,1e9,-1e9,-1e9];for(const p of l.flatMap(pts)){a[0]=Math.min(a[0],p[0]);a[1]=Math.min(a[1],p[1]);a[2]=Math.max(a[2],p[0]);a[3]=Math.max(a[3],p[1])}return[a[0],a[1],a[2]-a[0],a[3]-a[1]]}
+// ---------- 官方圖底圖：圖片由各雪場官網直接載入，這裡只存位置換算（圖片左上角 x,y 與縮放 k）
+const OF={akakura:{u:'https://akakura-ski.com/img/2027/top/gelande_map.jpg',w:650,h:515,k:2.54385,x:9.76,y:11.43,c:'赤倉溫泉滑雪場'},suginohara:{u:'https://www.princehotels.co.jp/ski/myoko/images/course-26-27map.jpeg',w:1799,h:1853,k:1,x:0,y:0,c:'王子飯店'},ikenotaira:{u:'https://alpenblick-resort.com/wp-content/uploads/2026/10/alpen-blick-ski-resort-map-2026-27-JA-webversion.jpg',w:1358,h:1920,k:1,x:0,y:0,c:'Alpen Blick Resort'},madarao:{u:'https://www.tangram.jp/ski/ski/images/map/photo_main.jpg',w:2000,h:1414,k:1,x:0,y:0,c:'Tangram 斑尾'}};
+let offOn=false,offOk=false,offT=0;try{offOn=localStorage.getItem('base')=='off'}catch{}
+const isOff=()=>offOn&&offOk,plain=()=>isOff()&&kind=='all'&&!query,vbox=()=>{const o=OF[R.id];return isOff()?[o.x,o.y,o.w*o.k,o.h*o.k]:R.box};
+function offDraw(){if(!isOff())return;const o=OF[R.id];$('oimg').style.transform=`translate(${V.x+o.x*V.s}px,${V.y+o.y*V.s}px) scale(${o.k*V.s})`}
+function offUi(){const b=$('obt'),l=offOn&&!offOk;map.classList.toggle('off',isOff());b.setAttribute('aria-pressed',offOn);b.innerHTML=l?'載入中':offOn?'手繪圖':'官方圖';b.setAttribute('aria-label',offOn?'切換成手繪圖':'切換成官方圖');$('ocr').hidden=!isOff();$('ocr').textContent='圖片來源：'+OF[R.id].c+'官網';$('ocr').href=R.url}
+function offLoad(){const id=R.id,o=OF[id],im=$('oimg');offOk=false;clearTimeout(offT);im.onload=im.onerror=null;if(!offOn){im.removeAttribute('src');return offUi()}
+const fail=()=>{if(R.id!=id)return;clearTimeout(offT);im.onload=im.onerror=null;im.removeAttribute('src');offOn=false;offUi();$('omsg').hidden=false;setTimeout(()=>$('omsg').hidden=true,6e3)};
+im.onload=()=>{if(R.id!=id||!offOn)return;clearTimeout(offT);offOk=true;im.style.width=o.w+'px';im.style.height=o.h+'px';offUi();V=clamp(V);settle()};im.onerror=fail;offT=setTimeout(fail,25e3);im.src=o.u;offUi()}
+$('obt').onclick=()=>{offOn=!offOn;try{localStorage.setItem('base',offOn?'off':'draw')}catch{}$('omsg').hidden=true;offLoad();if(!offOn){V=clamp(V);settle()}};
 // ---------- 視角
 const sheetH=()=>mq.matches?panelH:0;let panelH=64;
 const inset=()=>mq.matches?{t:62,b:sheetH()+(sheet=='sel'?14:70),l:20,r:20}:{t:60,b:20,l:20,r:70};
 function fitTo(b,max=3.2,pad=0){const n=inset(),w=Math.max(60,W-n.l-n.r-pad*2),h=Math.max(60,H-n.t-n.b-pad*2),s=Math.min(w/Math.max(b[2],1),h/Math.max(b[3],1),max);return{s,x:n.l+pad+w/2-(b[0]+b[2]/2)*s,y:n.t+pad+h/2-(b[1]+b[3]/2)*s}}
-const allBox=()=>mq.matches?bounds(items.filter(i=>i.t!='fac')):R.box;
-const smin=()=>Math.min(W/R.box[2],H/R.box[3])*.8;
-function clamp(v){v.s=Math.max(smin(),Math.min(4,v.s));const[bx,by,bw,bh]=R.box,n=inset(),g=(t,lo,len,a,b)=>{const p=lo*v.s,q=(lo+len)*v.s,mid=(a+b)/2;return Math.max(mid-q,Math.min(mid-p,t))};v.x=g(v.x,bx,bw,0,W);v.y=g(v.y,by,bh,n.t,H-n.b);return v}
+const allBox=()=>mq.matches?bounds(items.filter(i=>i.t!='fac')):vbox();
+const smin=()=>Math.min(W/vbox()[2],H/vbox()[3])*.8;
+function clamp(v){v.s=Math.max(smin(),Math.min(4,v.s));const[bx,by,bw,bh]=vbox(),n=inset(),g=(t,lo,len,a,b)=>{const p=lo*v.s,q=(lo+len)*v.s,mid=(a+b)/2;return Math.max(mid-q,Math.min(mid-p,t))};v.x=g(v.x,bx,bw,0,W);v.y=g(v.y,by,bh,n.t,H-n.b);return v}
 function go(v,ms=340){cancelAnimationFrame(anim);clamp(v);if(calm.matches||!ms||fresh){V=v;fresh=false;draw();settle();return}
 const a={...V},t0=performance.now(),cx=W/2,cy=H/2,m=z=>[(cx-z.x)/z.s,(cy-z.y)/z.s],A=m(a),B=m(v);
 const f=t=>{let k=Math.min(1,Math.max(0,(t-t0)/ms));const e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,s=a.s*(v.s/a.s)**e,q=Math.abs(v.s-a.s)<1e-6?e:(1/a.s-1/s)/(1/a.s-1/v.s);V={s,x:cx-(A[0]+(B[0]-A[0])*q)*s,y:cy-(A[1]+(B[1]-A[1])*q)*s};if(k<1){draw();anim=requestAnimationFrame(f)}else{V=v;draw();settle()}};anim=requestAnimationFrame(f)}
 function zoomAt(k,x,y,ms){const s=Math.max(smin(),Math.min(4,V.s*k)),r=s/V.s;const v={s,x:x-(x-V.x)*r,y:y-(y-V.y)*r};ms?go(v,ms):(V=clamp(v),draw(),later())}
 let st;const later=()=>{clearTimeout(st);st=setTimeout(settle,110)};
-function draw(){if(GP){if(stale())paint();else gshift()}world.setAttribute('transform',`matrix(${V.s} 0 0 ${V.s} ${V.x} ${V.y})`);map.style.setProperty('--lw',Math.max(2.6,Math.min(7,2.2+V.s*3.4)).toFixed(2)+'px');
+function draw(){offDraw();if(GP&&!isOff()){if(stale())paint();else gshift()}world.setAttribute('transform',`matrix(${V.s} 0 0 ${V.s} ${V.x} ${V.y})`);map.style.setProperty('--lw',Math.max(2.6,Math.min(7,2.2+V.s*3.4)).toFixed(2)+'px');
 for(const l of labels)l.el.style.transform=`translate(${(l.x*V.s+V.x).toFixed(1)}px,${(l.y*V.s+V.y).toFixed(1)}px) translate(-50%,-50%)${l.a?` rotate(${(l.a-(l.vt||0)).toFixed(3)}rad)`:''}`;
 for(const c of $('hi').querySelectorAll('.chev'))c.setAttribute('transform',c.dataset.t+` scale(${1/V.s})`);ME?.place()}
 // ---------- 圖層
@@ -273,7 +289,7 @@ const stale=()=>{const r=V.s/GV.s,l=V.x-(GV.x+GV.m)*r,t=V.y-(GV.y+GV.m)*r;return
 function routes(){let h='';const o={area:0,conn:1,run:2,lift:3},l=items.filter(i=>i.segs?.length||i.polys).sort((a,b)=>o[a.k||a.t]-o[b.k||b.t]);
 for(const i of l){h+=`<g class="r ${i.k||i.t}" data-i="${i.id}"${i.t=='lift'?` style="--lc:${LCOL(i)}"`:''}>`;if(i.polys)h+=i.polys.map(p=>`<path class="lv-a" d="M${p.join('L')}Z"/>`).join('');else for(const s of i.segs){h+=`<path class="un" d="${s.d}"/><path class="lv-${s.lv}${s.est?' est':''}" d="${s.d}"/>`;if(i.t=='lift')h+=[s.p[0],s.p.at(-1)].map(p=>`<path class="cap" d="M${p}h.01"/>`).join('')}h+='</g>'}
 $('routes').innerHTML=h}
-function vis(){for(const g of $('routes').children){g.classList.toggle('hide',!shown(byId[g.dataset.i]))}map.classList.toggle('dimlab',!!sel);map.classList.toggle('busy',!!(sel||group));$('routes').classList.toggle('dim',!!sel)}
+function vis(){for(const g of $('routes').children){g.classList.toggle('hide',!shown(byId[g.dataset.i]))}map.classList.toggle('dimlab',!!sel);map.classList.toggle('busy',!!(sel||group));$('routes').classList.toggle('dim',!!sel);map.classList.toggle('plain',plain())}
 function hi(){let h='';const q=sel||hov;if(q?.t=='lift')$('hi').style.setProperty('--lc',LCOL(q));const line=(i,c)=>i.segs.map(s=>c(s)).join('');
 if(hov&&hov!=sel&&!sel&&hov.segs?.length)h+=line(hov,s=>`<path class="hov" d="${s.d}"/>`)+line(hov,s=>`<path class="hovl ${s.lv=='l'?'lift-l':'lv-'+s.lv}" d="${s.d}"/>`);
 if(sel?.polys)h+=sel.polys.map(p=>`<path class="ar" d="M${p.join('L')}Z"/>`).join('');
@@ -283,19 +299,19 @@ $('hi').innerHTML=h}
 // ---------- 標籤：固定螢幕大小、互不重疊
 const cv=document.createElement('canvas').getContext('2d');
 function tw(t,f){cv.font=f;return cv.measureText(t).width}
-function settle(){clearTimeout(st);paint();hi();vis();const m=mq.matches,ps=m?32:28,out=[],box=[],n=inset();
+function settle(){clearTimeout(st);if(!isOff())paint();hi();vis();const m=mq.matches,ps=m?32:28,out=[],box=[],n=inset();
 const hit=(x,y,w,h)=>box.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-y)<(b[3]+h)/2);
 const S=(x,y)=>[x*V.s+V.x,y*V.s+V.y],on=(x,y,p=0)=>x>-20-p&&x<W+20+p&&y>-20-p&&y<H+20+p;
-const rich=V.s>s0*1.25||kind=='fac'||query!='';
+const rich=V.s>s0*1.25||kind=='fac'||query!=''||plain();
 let pins=items.filter(i=>(i.t=='rest'||i.t=='fac')&&(i==sel||group?.includes(i)||shown(i)&&(i.t=='rest'||i.c=='宿'||i.c=='接'||rich)));
 pins.sort((a,b)=>(b==sel)-(a==sel)||(a.t=='fac')-(b.t=='fac')||(b.score||0)-(a.score||0));
 const cl=[];for(const i of pins){const[x,y]=S(i.x,i.y);const c=cl.find(c=>Math.hypot(c.sx-x,c.sy-y)<ps*.86);if(c)c.l.push(i);else cl.push({sx:x,sy:y,l:[i]})}
-for(const c of cl){if(!on(c.sx,c.sy))continue;const i=c.l[0],food=c.l.some(q=>q.t=='rest'),a=c.l.includes(sel)||group&&c.l.some(q=>group.includes(q));box.push([c.sx,c.sy,ps+4,ps+4]);out.push({x:i.x,y:i.y,cls:'pin'+(food?' food':'')+(a?' on':''),h:`<u>${ic(food?'食':i.c)}${c.l.length>1?`<em>${c.l.length}</em>`:''}</u>`,pin:c.l,z:a?9:3})}
+for(const c of cl){if(!on(c.sx,c.sy))continue;const i=c.l[0],food=c.l.some(q=>q.t=='rest'),a=c.l.includes(sel)||group&&c.l.some(q=>group.includes(q));box.push([c.sx,c.sy,ps+4,ps+4]);out.push({x:i.x,y:i.y,cls:'pin'+(food?' food':'')+(a?' on':plain()?' ghost':''),h:`<u>${ic(food?'食':i.c)}${c.l.length>1?`<em>${c.l.length}</em>`:''}</u>`,pin:c.l,z:a?9:3})}
 const F=m?14:13,L0=n.t-8,ok=(x,y,w,h)=>x>w/2+2&&x<W-w/2-2&&y>L0&&y<H-n.b&&!hit(x,y,w,h);
 const main=i=>i.segs.reduce((a,b)=>cum(b.p).at(-1)>cum(a.p).at(-1)?b:a);
 const cls=i=>i.t=='lift'?(R.ban.length?'':'sq')+(LCOL(i)=='#f6c500'?' dk':''):R.shape?{i:'sq',a:'dia',b:''}[i.lv.at(-1)]:'',col=i=>i.t=='lift'?LB(i):`var(--${i.lv.at(-1)})`;
 const put=(i,x,y,c,h,z,a=0,w=0,hh=0)=>out.push({x:(x-V.x)/V.s,y:(y-V.y)/V.s,cls:c+(Math.abs(a)>.9?' vt':''),vt:Math.abs(a)>.9?Math.sign(a)*Math.PI/2:0,h,z,it:i,a,w,hh,c:i&&col(i)});
-if(!sel&&!group)for(const b of R.ban){const[x,y]=S(b[2],b[3]);if(ok(x,y,30,76)){box.push([x,y,30,76]);out.push({x:b[2],y:b[3],cls:'ban',h:b[1],z:1,c:b[4]})}}
+if(!sel&&!group&&!isOff())for(const b of R.ban){const[x,y]=S(b[2],b[3]);if(ok(x,y,30,76)){box.push([x,y,30,76]);out.push({x:b[2],y:b[3],cls:'ban',h:b[1],z:1,c:b[4]})}}
 const code=i=>{const s=main(i),c=cum(s.p),L=c.at(-1),w=Math.max(25,tw(i.code,'700 15px Barlow Semi Condensed')+11);for(const t of[.5,.4,.6,.3,.7,.2,.8,.12,.88]){const q=at(s.p,c,L*t),[x,y]=S(q[0],q[1]);if(!ok(x,y,w,25))continue;box.push([x,y,w,25]);put(i,x,y,cls(i),`<b>${esc(i.code)}</b>`,3);return true}};
 const name=i=>{const w=tw(i.n,`700 ${F}px Noto Sans TC`)+4,k=Math.max(1,Math.ceil(w/16)),T=(x,y,a)=>{const co=Math.cos(a),si=Math.sin(a),b=[];for(let j=0;j<k;j++){const d=(j+.5)/k*w-w/2;b.push([x+co*d,y+si*d,15,16])}if(b.every(q=>ok(...q))){box.push(...b);put(i,x,y,'nm',`<i>${esc(i.n)}</i>`,1,a,w,F+6);return true}};
 if(i.polys){for(const p of i.polys){const b=bounds([{polys:[p]}]),[x,y]=S(b[0]+b[2]/2,b[1]+b[3]/2);let a=0;if(b[3]>b[2]*1.2){const s=[...p].sort((a,b)=>a[1]-b[1]),n=Math.ceil(s.length/3),A=s.slice(0,n),B=s.slice(-n),mx=l=>l.reduce((q,p)=>q+p[0],0)/l.length,my=l=>l.reduce((q,p)=>q+p[1],0)/l.length;a=Math.atan2(my(B)-my(A),mx(B)-mx(A));if(a>Math.PI/2)a-=Math.PI}if(T(x,y,a))return true}return}
@@ -306,16 +322,16 @@ if(sel&&(sel.segs?.length||sel.polys)){const i=sel,P=i.polys?[(b=>[b[0]+b[2]/2,b
 sl:for(const p of P)for(const o of[[w/2+16,0],[-w/2-16,0],[0,-30],[0,30],[0,0]]){const[a,b]=S(p[0],p[1]),x=a+o[0],y=b+o[1];if(!ok(x,y,w,30))continue;box.push([x,y,w,30]);put(i,x,y,'tag on '+(i.code?cls(i):''),(i.code?`<b>${esc(i.code)}</b>`:'')+`<i>${esc(i.n)}</i>`,10);break sl}}
 const rest=items.filter(i=>i!=sel&&shown(i)&&(i.segs?.length||i.polys)&&i.t!='conn');
 rest.sort((a,b)=>(!!b.code-!!a.code)||(b.t=='lift')-(a.t=='lift')||(!!a.polys-!!b.polys)||(b.len||0)-(a.len||0));
-for(const i of rest)if(i.code)code(i);for(const i of rest)if(i.t=='run'&&(!i.code||V.s>(m?.5:.45)))name(i);
+if(!plain())for(const i of rest)if(i.code)code(i);if(!plain())for(const i of rest)if(i.t=='run'&&(!i.code||V.s>(m?.5:.45)))name(i);
 lab.textContent='';labels=out.map(o=>{const el=document.createElement('div');el.className='l '+o.cls;if(o.c)el.style.setProperty('--c',o.c);el.style.zIndex=o.z;el.innerHTML=o.h;lab.append(el);return{...o,el}});draw()}
 // ---------- 點選
 function pick(px,py,touch){const x=(px-V.x)/V.s,y=(py-V.y)/V.s,pr=touch?22:17,lr=touch?30:14;
 const c=[];for(const i of items){if(!shown(i)||!i.segs?.length)continue;const d=Math.min(...i.segs.map(s=>dseg(x,y,s.p)))*V.s;if(d<lr)c.push([d+(i.t=='conn'?5:0),i])}
 c.sort((a,b)=>a[0]-b[0]);const ar=items.filter(i=>i.polys&&shown(i)&&i.polys.some(p=>inside(x,y,p))),all=[...c.map(q=>q[1]).filter(i=>i.t!='conn'),...ar],not=i=>all.filter(q=>q!=i).slice(0,5);
 let bp=null,bd=pr;for(const l of labels)if(l.pin){const d=Math.hypot(l.x*V.s+V.x-px,l.y*V.s+V.y-py);if(d<bd){bd=d;bp=l}}
-if(bp)return{pin:bp.pin,near:not()};
+if(bp&&!(plain()&&c[0]&&c[0][0]<bd*.6&&bd>8))return{pin:bp.pin,near:not()};
 const m=map.getBoundingClientRect(),g=touch?4:1;for(const l of labels)if(l.it){if(l.w){const dx=px-l.x*V.s-V.x,dy=py-l.y*V.s-V.y,u=dx*Math.cos(l.a)+dy*Math.sin(l.a),v=dy*Math.cos(l.a)-dx*Math.sin(l.a);if(Math.abs(u)<l.w/2+g&&Math.abs(v)<l.hh/2+g)return{it:l.it,near:not(l.it)};continue}const r=l.el.getBoundingClientRect();if(px>=r.left-m.left-g&&px<=r.right-m.left+g&&py>=r.top-m.top-g&&py<=r.bottom-m.top+g)return{it:l.it,near:not(l.it)}}
-const f=c[0]?.[1]||ar[0];return f?{it:f,near:not(f)}:null}
+const f=c[0]?.[1]||ar[0];return f?{it:f,near:[...bp?bp.pin:[],...not(f)].slice(0,6)}:null}
 function choose(i,o={}){if(i||o.group)ME?.free();sel=i;group=o.group||null;near=o.near||[];if(!i&&!group)near=[];hov=null;detail();setSheet(i||group?'sel':o.keep||'peek');
 if(o.fly&&i&&pts(i).length){const p=pts(i);if(p.length==1)go({s:Math.max(V.s,.9),...(s=>{const n=inset();return{x:W/2-p[0][0]*s,y:n.t+(H-n.t-n.b)/2-p[0][1]*s}})(Math.max(V.s,.9))});else go(fitTo(bounds([i]),1.9,mq.matches?14:50))}
 else if(i||group){const a=pts(i||group[0]),n=inset(),vis=a.filter(p=>{const x=p[0]*V.s+V.x,y=p[1]*V.s+V.y;return x>0&&x<W&&y>n.t&&y<H-n.b}).length/a.length;if(vis<.35){const b=bounds(i?[i]:group),f=fitTo(b,V.s,20);go(a.length==1?{s:V.s,x:f.x,y:f.y}:f)}else settle()}else settle();save()}
@@ -389,7 +405,7 @@ if(i.t=='rest'){const r=[['招牌',i.sig],['營業',i.hours],['價位',i.price],
 if(i.note)h+=`<p class="note">${esc(i.note)}</p>`;
 h+=nb;
 const has=pts(i).length;h+=`<div class="act">${has?'<button class="pri" id="dz">放大看這裡</button>':''}${i.segs?.length||i.polys?'<button id="dc">複製路線座標</button>':''}</div>`;d.innerHTML=h}
-function info(){document.documentElement.style.setProperty('--i',R.mid||'#e0312b');$('legend').innerHTML=[['b','初級'],['i','中級'],['a','上級']].map(q=>`<span><s style="--c:var(--${q[0]})"></s>${q[1]}</span>`).join('')+[...new Set(Object.values(R.lift))].map((c,k)=>`<span><s style="--c:${c};height:3px"></s>${R.id=='madarao'?['斑尾','Tangram'][k]:''}纜車</span>`).join('')+(items.some(i=>i.polys)?'<span><s class="ds"></s>樹林粉雪區</span>':'');$('info').innerHTML=`<h1>${esc(R.n)}</h1><p class="sub"><span lang="ja">${esc(R.ja)}</span></p><p class="intro">${esc(R.intro)}</p>${ME?`<p class="sub" style="margin-top:8px">按地圖上的定位鈕，可以看你在哪條雪道。位置僅供參考，請以現場標示為準。<span id="offl"></span></p>`:""}<details><summary>圖面說明與資料來源</summary><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}<li>路線依<a href="${esc(R.url)}" target="_blank" rel="noopener">${esc(R.src)}</a>描繪；地形與樹林是示意。長度與餐廳資訊為整理資料（2026-12-28 查證）${R.id=='madarao'?'，Tangram 側坡度採官網':''}。</li>${ME?ME.html():''}<li>不是即時資訊，開放狀況以現場公告為準。</li></ul></details>`;window.__offl?.()}
+function info(){document.documentElement.style.setProperty('--i',R.mid||'#e0312b');$('legend').innerHTML=[['b','初級'],['i','中級'],['a','上級']].map(q=>`<span><s style="--c:var(--${q[0]})"></s>${q[1]}</span>`).join('')+[...new Set(Object.values(R.lift))].map((c,k)=>`<span><s style="--c:${c};height:3px"></s>${R.id=='madarao'?['斑尾','Tangram'][k]:''}纜車</span>`).join('')+(items.some(i=>i.polys)?'<span><s class="ds"></s>樹林粉雪區</span>':'');$('info').innerHTML=`<h1>${esc(R.n)}</h1><p class="sub"><span lang="ja">${esc(R.ja)}</span></p><p class="intro">${esc(R.intro)}</p>${ME?`<p class="sub" style="margin-top:8px">按地圖上的定位鈕，可以看你在哪條雪道。位置僅供參考，請以現場標示為準。<span id="offl"></span></p>`:""}<details><summary>圖面說明與資料來源</summary><ul>${R.notes.map(n=>`<li>${esc(n)}</li>`).join('')}<li>路線依<a href="${esc(R.url)}" target="_blank" rel="noopener">${esc(R.src)}</a>描繪；地形與樹林是示意。長度與餐廳資訊為整理資料（2026-12-28 查證）${R.id=='madarao'?'，Tangram 側坡度採官網':''}。</li><li>按「官方圖」會從雪場官網載入原圖，圖片權利屬於各雪場。${R.id=='akakura'?'赤倉官網只提供小張圖，放大會比較糊。':''}</li>${ME?ME.html():''}<li>不是即時資訊，開放狀況以現場公告為準。</li></ul></details>`;window.__offl?.()}
 const snap=k=>k=='peek'?64:k=='open'?Math.round(innerHeight*.72):0;
 function setSheet(k){sheet=k;panel.classList.toggle('sel',k=='sel');$('grip').setAttribute('aria-expanded',k!='peek');if(k=='sel')$('scroll').scrollTop=0;
 if(mq.matches){let h=snap(k);if(k=='sel')h=Math.min(Math.round(innerHeight*.46),26+4+$('det').offsetHeight+12);panelH=h;panel.style.setProperty('--h',h+'px');map.style.setProperty('--sheet',Math.min(h,innerHeight*.5)+'px')}else{panelH=0;map.style.setProperty('--sheet','0px')}list()}
@@ -407,7 +423,7 @@ $('tabs').innerHTML=DATA.map(r=>`<button role="tab" data-r="${r.id}" id="t-${r.i
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.r!=R.id){open(b.dataset.r);location.hash=b.dataset.r}});
 function size(){W=map.clientWidth;H=map.clientHeight}
 function open(id,s){R=DATA.find(r=>r.id==id)||DATA[0];items=R.items;byId=Object.fromEntries(items.map(i=>[i.id,i]));sel=group=hov=null;near=[];kind=s?.kind||'all';query=s?.query||'';$('q').value=query;size();ground();routes();info();detail();
-const full=fitTo(allBox());zone=s?.zone||(mq.matches&&full.s<.26?R.zones[0][0]:'all');chips();setSheet('peek');fresh=true;s0=fitTo(allBox()).s;const b=zone=='all'?allBox():R.zones.find(q=>q[0]==zone)[2];go(fitTo(b),0);if(s?.sel&&byId[s.sel])choose(byId[s.sel],{fly:true});$('scroll').scrollTop=0}
+const full=fitTo(allBox());zone=s?.zone||(mq.matches&&full.s<.26?R.zones[0][0]:'all');chips();setSheet('peek');fresh=true;s0=fitTo(allBox()).s;const b=zone=='all'?allBox():R.zones.find(q=>q[0]==zone)[2];go(fitTo(b),0);if(s?.sel&&byId[s.sel])choose(byId[s.sel],{fly:true});offLoad();$('scroll').scrollTop=0}
 const state=()=>({r:R.id,sel:sel?.id,kind,zone,query});const save=()=>window.claude?.hot?.snapshot?.(state);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!=R.id&&DATA.some(r=>r.id==h))open(h)});
 let rw=0;new ResizeObserver(()=>{const w=W,h=H;size();if(!R||w==W&&h==H)return;if(Math.abs(w-W)>40||Math.abs(h-H)>120){setSheet(sheet);if(sheet!='sel')s0=fitTo(allBox()).s;fresh=true;const b=sel&&pts(sel).length>1?bounds([sel]):zone=='all'?allBox():R.zones.find(q=>q[0]==zone)[2];go(fitTo(b),0)}else{V=clamp(V);draw();later()}}).observe(map);
