@@ -466,13 +466,15 @@ setInterval(()=>{const e=$('now');if(e&&sel?.t=='lift')e.outerHTML=nowH(sel)||''
 // ---------- 導航：用圖上的線建路網（雪道往下、纜車往上、平的連絡道兩邊都能走），從你的位置算到設施
 // 方向：這幾張圖山頂在上方，雪道照畫線順序往下；纜車從 y 大的一端（下站）往 y 小的一端（上站）。NAVFIX 放逐座檢查後的修正
 // link：[A, A 的哪一端(s 起點/e 終點), B] 把 A 端點接到 B 最近的點（纜車接上下站）；walk：兩點之間步行；ban：不走
-const NAVFIX={ikenotaira:{ban:['r16'],link:[['L1','s','r5'],['L1','s','r6'],['r1','s','L1'],['r2','e','L2']],walk:[['L2','e','L1','e']]}},NAVSP={b:4,i:5,a:5},LIFTV=3.5,WAIT=120,WALKV=1;
+// split：把一條線在某點切開，後半段另給方向（-1 = 跟畫線順序相反），用在一條線前後段方向不同時
+const NAVFIX={ikenotaira:{ban:['r16'],link:[['L1','s','r5'],['L1','s','r6'],['r1','s','L1'],['L2','e','r2'],['r2','e','L1']],walk:[['L2','e','L1','e']],split:{r14:[413,1514,-1]}}},NAVSP={b:4,i:5,a:5},LIFTV=3.5,WAIT=120,WALKV=1;
 const pj=(p,c,x,y)=>{let b={d:1e9,s:0,q:p[0]};for(let i=1;i<p.length;i++){const a=p[i-1],e=p[i],u=e[0]-a[0],v=e[1]-a[1],l2=u*u+v*v||1,t=Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/l2)),q=[a[0]+u*t,a[1]+v*t],d=Math.hypot(x-q[0],y-q[1]);if(d<b.d)b={d,s:c[i-1]+t*(c[i]-c[i-1]),q}}return b};
 const subp=(p,c,s1,s2)=>{const r=s1>s2,a=Math.min(s1,s2),b=Math.max(s1,s2),o=[at(p,c,a).slice(0,2)];for(let i=1;i<p.length-1;i++)if(c[i]>a&&c[i]<b)o.push(p[i]);o.push(at(p,c,b).slice(0,2));return r?o.reverse():o};
 const xseg=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return t>0&&t<1&&u>0&&u<1?t:null};
 function navNet(){if(R._net)return R._net;const fx=NAVFIX[R.id]||{},k=mpu(),L=[];
-for(const i of items){if(!i.segs?.length||i.ng||i.polys||fx.ban?.includes(i.id)||!['run','conn','lift'].includes(i.t))continue;i.segs.forEach((s,g)=>{const p=s.p.map(q=>[q[0],q[1]]),c=cum(p),len=c.at(-1);if(len<2)return;const dy=p.at(-1)[1]-p[0][1],o=fx.dir?.[i.id+':'+g]??fx.dir?.[i.id];
-let dir=i.t=='lift'?(dy>0?-1:1):o!=null?o:i.t=='conn'&&Math.abs(dy)<len*.2?0:dy>=0?1:-1;L.push({i,g,p,c,len,dir,lift:i.t=='lift',cuts:[0,len]})})}
+for(const i of items){if(!i.segs?.length||i.ng||i.polys||fx.ban?.includes(i.id)||!['run','conn','lift'].includes(i.t))continue;i.segs.forEach((s,g)=>{const p0=s.p.map(q=>[q[0],q[1]]),sp=!g&&fx.split?.[i.id];let parts=[[p0,null]];if(sp){const c0=cum(p0),r=pj(p0,c0,sp[0],sp[1]);let k0=1;while(k0<p0.length-1&&c0[k0]<=r.s)k0++;parts=[[[...p0.slice(0,k0),r.q],null],[[r.q,...p0.slice(k0)],sp[2]]]}
+for(const[p,pd]of parts){const c=cum(p),len=c.at(-1);if(len<2)continue;const dy=p.at(-1)[1]-p[0][1],o=fx.dir?.[i.id+':'+g]??fx.dir?.[i.id];
+let dir=i.t=='lift'?(dy>0?-1:1):pd!=null?pd:o!=null?o:i.t=='conn'&&Math.abs(dy)<len*.2?0:dy>=0?1:-1;L.push({i,g,p,c,len,dir,lift:i.t=='lift',cuts:[0,len]})}})}
 const SN=fx.snap||20,SL=fx.snapLift||34,lk=[],no=new Set(fx.nolink||[]);
 for(const a of L)for(const sa of[0,a.len]){const pa=sa?a.p.at(-1):a.p[0];for(const b of L){if(b==a||a.lift&&b.lift||no.has(a.i.id+'|'+b.i.id)||no.has(b.i.id+'|'+a.i.id))continue;const lim=a.lift||b.lift?SL:SN;let r=pj(b.p,b.c,pa[0],pa[1]);if(r.d>lim)continue;let sb=r.s;
 if(b.lift){const e=r.s<b.len/2?0:b.len,q=e?b.p.at(-1):b.p[0];if(Math.hypot(pa[0]-q[0],pa[1]-q[1])>lim)continue;sb=e}b.cuts.push(sb);lk.push([a,sa,b,sb])}}
@@ -496,6 +498,7 @@ const ex=[];// 額外邊：起點與終點
 if(from.lift){const l=L.find(l=>l.i==from.lift);if(l){const top=l.dir<0?0:l.len;ex.push({u:S,v:F(net.nodeAt(l,top)),l,s1:from.s??(l.len-top),s2:top,m:0,t:0,cur:1})}}
 else{let cs=cand(from.q[0],from.q[1],l=>!l.lift&&(!from.on||l.i.id==from.on));if(!cs.length||cs[0].d>40)cs=cand(from.q[0],from.q[1],l=>!l.lift);cs=cs.slice(0,3).filter((c,j,a)=>j==0||c.d<a[0].d+25);for(const c of cs){const w=c.d*k;for(const[n,s]of virt(c.l,c.s,false))ex.push({u:S,v:F(n),l:c.l,s1:c.s,s2:s,m:Math.abs(s-c.s)*k,t:Math.abs(s-c.s)*k/(NAVSP[c.l.i.lv?.at(-1)]||4)+w/WALKV,walk0:w})}}
 const tq=[to.x,to.y];for(const l of L)if(l.lift){const top=l.dir<0?0:l.len,q=top?l.p.at(-1):l.p[0],dd=Math.hypot(q[0]-tq[0],q[1]-tq[1]);if(dd<45)ex.push({u:F(net.nodeAt(l,top)),v:T,l:{i:{id:'walk',t:'walk',n:'步行'},p:[q,q],c:[0,0],len:0,dir:0,walk:1},s1:0,s2:0,m:0,t:dd*k/WALKV,walk1:dd*k})}
+{const seen=new Set();for(const n of net.N){const r=F(n.id);if(seen.has(r))continue;seen.add(r);const dd=Math.hypot(n.q[0]-tq[0],n.q[1]-tq[1]);if(dd<220&&tq[1]>=n.q[1]-(to.c=='P'?160:40))ex.push({u:r,v:T,l:{i:{id:'walk',t:'walk',n:'步行'},p:[n.q,n.q],c:[0,0],len:0,dir:0,walk:1},s1:0,s2:0,m:0,t:dd*k/WALKV,walk1:dd*k})}}
 for(const c of cand(tq[0],tq[1],l=>!l.lift).slice(0,5).filter((c,j,a)=>j==0||c.d<a[0].d+40)){const w=c.d*k;for(const[n,s]of virt(c.l,c.s,true))ex.push({u:F(n),v:T,l:c.l,s1:s,s2:c.s,m:Math.abs(c.s-s)*k,t:Math.abs(c.s-s)*k/(NAVSP[c.l.i.lv?.at(-1)]||4)+w/WALKV,walk1:w})}
 {const dd=Math.hypot(from.q[0]-tq[0],from.q[1]-tq[1])*k;if(dd<150&&!from.lift)ex.push({u:S,v:T,l:{i:{id:'walk',t:'walk',n:'步行'},p:[from.q,tq],c:[0,dd/k],len:dd/k,dir:0,walk:1},s1:0,s2:dd/k,m:dd,t:dd/WALKV})}
 const all=[...E.filter(ok),...ex.filter(e=>e.cur||ok(e))],adj=new Map();for(const e of all){if(!adj.has(e.u))adj.set(e.u,[]);adj.get(e.u).push(e)}
