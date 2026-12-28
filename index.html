@@ -471,18 +471,22 @@ const NAVFIX={ikenotaira:{ban:['r16'],link:[['L1','s','r5'],['L1','s','r6'],['r1
 // 杉之原：A2 杉之原連絡道接到 A1 白樺道；B1 起點在 A1 旁（黃色禮讓區）；C 纜車與 C1 從 A1 進出
 suginohara:{link:[['A2','e','A1'],['B1','s','A1'],['LC','s','A1'],['C1','e','B1']]},
 // 赤倉：c2 熊道往約德爾的連絡道官方圖箭頭朝西；全景道、落葉松道接 5 號纜車下站；熊 2 號、6 號纜車上站接全景道；銀嶺 3 號道接 5 號道；11 號纜車上站在銀嶺基地，步行到 9 號纜車
-akakura:{dir:{c2:1},link:[['ginrei3','e','ginrei5'],['panorama','e','L5'],['karamatsu','e','L5'],['LK2','s','panorama'],['L5','s','c2'],['L6','s','panorama']],walk:[['L11','s','L9','e']]}},NAVSP={b:4,i:5,a:5},LIFTV=3.5,WAIT=120,WALKV=1;
+akakura:{dir:{c2:1},link:[['ginrei3','e','ginrei5'],['panorama','e','L5'],['karamatsu','e','L5'],['LK2','s','panorama'],['L5','s','c2'],['L6','s','panorama']],walk:[['L11','s','L9','e']]},
+// 斑尾：山腳纜車站離雪道終點較遠，接點半徑放大；海景道接水晶道；11 號上站與 12、15 號下站之間、斑尾與 Tangram 山腳各纜車之間步行
+madarao:{snap:24,snapLift:50,dir:{utopia:1,champion:1,powder:1,forest:1},link:[['ocean','e','crystal'],['white','e','LT5']],walk:[['L11','s','L15','e'],['L11','s','L12','e'],['skyview:2','e','L1','e'],['poleA','e','L2','e'],['L1','e','L2','e'],['L2','e','LSQ','e'],['LSQ','e','L5','e'],['LT5','e','LT3','e'],['LT3','e','LT1','e']]}},NAVSP={b:4,i:5,a:5},LIFTV=3.5,WAIT=120,WALKV=1;
 const pj=(p,c,x,y)=>{let b={d:1e9,s:0,q:p[0]};for(let i=1;i<p.length;i++){const a=p[i-1],e=p[i],u=e[0]-a[0],v=e[1]-a[1],l2=u*u+v*v||1,t=Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/l2)),q=[a[0]+u*t,a[1]+v*t],d=Math.hypot(x-q[0],y-q[1]);if(d<b.d)b={d,s:c[i-1]+t*(c[i]-c[i-1]),q}}return b};
 const subp=(p,c,s1,s2)=>{const r=s1>s2,a=Math.min(s1,s2),b=Math.max(s1,s2),o=[at(p,c,a).slice(0,2)];for(let i=1;i<p.length-1;i++)if(c[i]>a&&c[i]<b)o.push(p[i]);o.push(at(p,c,b).slice(0,2));return r?o.reverse():o};
 const xseg=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-9)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return t>0&&t<1&&u>0&&u<1?t:null};
 function navNet(){if(R._net)return R._net;const fx=NAVFIX[R.id]||{},k=mpu(),L=[];
 for(const i of items){if(!i.segs?.length||i.ng||i.polys||fx.ban?.includes(i.id)||!['run','conn','lift'].includes(i.t))continue;i.segs.forEach((s,g)=>{const p0=s.p.map(q=>[q[0],q[1]]),sp=!g&&fx.split?.[i.id];let parts=[[p0,null]];if(sp){const c0=cum(p0),r=pj(p0,c0,sp[0],sp[1]);let k0=1;while(k0<p0.length-1&&c0[k0]<=r.s)k0++;parts=[[[...p0.slice(0,k0),r.q],null],[[r.q,...p0.slice(k0)],sp[2]]]}
 for(const[p,pd]of parts){const c=cum(p),len=c.at(-1);if(len<2)continue;const dy=p.at(-1)[1]-p[0][1],o=fx.dir?.[i.id+':'+g]??fx.dir?.[i.id];
-let dir=i.t=='lift'?(dy>0?-1:1):pd!=null?pd:o!=null?o:i.t=='run'?1:Math.abs(dy)<len*.2?0:dy>=0?1:-1;L.push({i,g,p,c,len,dir,lift:i.t=='lift',cuts:[0,len]})}})}
+let dir=i.t=='lift'?(dy>0?-1:1):pd!=null?pd:o!=null?o:i.t=='run'?1:Math.abs(dy)<len*.2?0:dy>=0?1:-1;L.push({i,g,p,c,len,dir,pd,lift:i.t=='lift',cuts:[0,len]})}})}
 const SN=fx.snap||20,SL=fx.snapLift||34,lk=[],no=new Set(fx.nolink||[]);
+// 雪道的終點在纜車上站、起點不在，就是描線順序畫反了，反過來
+{const st=L.filter(l=>l.lift).flatMap(l=>{const t=l.dir<0?l.p[0]:l.p.at(-1),b=l.dir<0?l.p.at(-1):l.p[0];return[[t,1],[b,-1]]}),near=(q,k)=>st.some(([p,w])=>w==k&&Math.hypot(p[0]-q[0],p[1]-q[1])<SL);for(const l of L){if(l.lift||l.i.t!='run'||fx.dir?.[l.i.id]!=null||fx.dir?.[l.i.id+':'+l.g]!=null||l.pd!=null)continue;const a=l.p[0],b=l.p.at(-1);if(near(b,1)&&!near(a,1))l.dir=-1}}
 for(const a of L)for(const sa of[0,a.len]){const pa=sa?a.p.at(-1):a.p[0];for(const b of L){if(b==a||a.lift&&b.lift||no.has(a.i.id+'|'+b.i.id)||no.has(b.i.id+'|'+a.i.id))continue;const lim=a.lift||b.lift?SL:SN;let r=pj(b.p,b.c,pa[0],pa[1]);if(r.d>lim)continue;let sb=r.s;
 if(b.lift){const e=r.s<b.len/2?0:b.len,q=e?b.p.at(-1):b.p[0];if(Math.hypot(pa[0]-q[0],pa[1]-q[1])>lim)continue;sb=e}b.cuts.push(sb);lk.push([a,sa,b,sb])}}
-const byI=id=>L.find(l=>l.i.id==id),endS=(l,e)=>e=='e'?l.len:0,endP=(l,e)=>e=='e'?l.p.at(-1):l.p[0];
+const byI=id=>{const[a,g]=id.split(':');return L.find(l=>l.i.id==a&&(g==null||l.g==+g))},endS=(l,e)=>e=='e'?l.len:0,endP=(l,e)=>e=='e'?l.p.at(-1):l.p[0];
 for(const[ia,ea,ib]of fx.link||[]){const a=byI(ia),b=byI(ib);if(!a||!b)continue;const pa=endP(a,ea),r=pj(b.p,b.c,pa[0],pa[1]),sb=b.lift?(r.s<b.len/2?0:b.len):r.s;b.cuts.push(sb);lk.push([a,endS(a,ea),b,sb])}
 for(let x=0;x<L.length;x++)for(let y=x+1;y<L.length;y++){const a=L[x],b=L[y];if(a.lift||b.lift||a.i==b.i)continue;for(let i=1;i<a.p.length;i++)for(let j=1;j<b.p.length;j++){const t=xseg(a.p[i-1],a.p[i],b.p[j-1],b.p[j]);if(t==null)continue;const q=[a.p[i-1][0]+(a.p[i][0]-a.p[i-1][0])*t,a.p[i-1][1]+(a.p[i][1]-a.p[i-1][1])*t],sa=a.c[i-1]+t*(a.c[i]-a.c[i-1]),sb=pj(b.p,b.c,q[0],q[1]).s;a.cuts.push(sa);b.cuts.push(sb);lk.push([a,sa,b,sb])}}
 const N=[],par=[],F=n=>par[n]==n?n:par[n]=F(par[n]);
@@ -495,8 +499,8 @@ for(const[ia,ea,ib,eb]of fx.walk||[]){const a=byI(ia),b=byI(ib);if(!a||!b)contin
 return R._net={L,N,E,F,nodeAt,k}}
 const navPt=to=>{if(to.t!='lift')return[to.x,to.y];const l=navNet().L.find(l=>l.i==to);return l?(l.dir<0?l.p.at(-1):l.p[0]):pts(to)[0]};
 // 起點：在纜車上就從上站出發；在雪道上只能往下；不在線上就走到最近的線。終點：沿線到設施旁，再步行
-function navRoute(from,to,o={}){const net=navNet(),{L,E,F,k}=net,lvOk=lv=>!lv||o.lv=='a'||(o.lv||'i')=='i'&&lv!='a'||lv=='b',x=[];
-const open=l=>!l.lift||lnow(l.i)?.c!='off',ok=e=>open(e.l)&&(e.l.lift||lvOk(e.l.i.lv?.at(-1)))&&!(o.ban?.has(e.l.i.id));
+function navRoute(from,to,o={}){const net=navNet(),{L,E,F,k}=net,lvOk=lv=>!lv||o.lv=='a'||((o.lv||'i')=='i'?lv[0]!='a':lv=='b'),x=[];
+const open=l=>!l.lift||lnow(l.i)?.c!='off',ok=e=>open(e.l)&&(e.l.lift||e.l.i.id==from.on||lvOk(e.l.i.lv))&&!(o.ban?.has(e.l.i.id));
 const S=-1,T=-2;let st=[];const virt=(l,s,into)=>{const r=[];for(let j=1;j<l.cs.length;j++)if(s>=l.cs[j-1]-1e-6&&s<=l.cs[j]+1e-6){const a=l.ns[j-1],b=l.ns[j];if(into){if(l.dir>=0)r.push([a,l.cs[j-1]]);if(l.dir<=0)r.push([b,l.cs[j]])}else{if(l.dir>=0)r.push([b,l.cs[j]]);if(l.dir<=0)r.push([a,l.cs[j-1]])}break}return r};
 const cand=(x,y,f)=>L.filter(f).map(l=>({l,...pj(l.p,l.c,x,y)})).sort((a,b)=>a.d-b.d);
 const ex=[];// 額外邊：起點與終點
@@ -522,8 +526,8 @@ const tn=to.t=='lift'?`${to.code?to.code+' ':''}${to.n} 乘車處`:to.n;let h=`<
 if(!r)h+=`<p class="note">${NAVLV!='a'?'可能要走超過你選的程度的雪道，或要搭的纜車已經停了。'+(mini?'往上滑可以改程度。':'可以把程度改成「全部」再試。'):'要搭的纜車可能已經停了，或圖上這段沒有接起來。'}</p>`;
 else if(!r.arr){const st=[];if(r.w0>40)st.push({b:WK,d:rm(r.w0),t:`先走到旁邊的雪道，約 ${rm(r.w0)}`});
 for(const s of r.steps){const i=s.i,nm=esc((i.code&&i.t!='conn'?i.code+' ':'')+i.n);let t,w='';
-if(s.kd=='lift'){t=s.cur?`繼續搭 ${nm} 到上站`:`搭 ${nm} 上山`;const L=r.lifts.find(l=>l.i==i),hh=hrs(i),c=tm(hh?.h)?.[1];if(L&&c!=null&&!s.cur&&n.t+L.at/60>c-5)w=`到站時可能已經停了（${hm(c)} 停）`}
-else if(s.kd=='walk')t=`步行約 ${rm(s.m)}`;else if(s.kd=='flat')t=`走連絡滑道約 ${rm(s.m)}`;else t=`沿 ${nm} 往下約 ${rm(s.m)}${i.lv?.at(-1)=='a'?'（上級）':''}`;
+if(s.kd=='lift'){t=s.cur?`繼續搭 ${nm} 到上站`:`搭 ${nm} 上山`;const L=r.lifts.find(l=>l.i==i),hh=hrs(i),c=tm(hh?.h)?.[1];if(L&&c!=null&&!s.cur&&n.t+L.at/60>c-5)w=`到站時可能已經停了（${hm(c)} 停）`;const lm=R.id=='madarao'&&i.z=='tangram'?LH.tangram.L?.[i.id]?.m:'';if(!w&&/關閉/.test(lm||'')&&r.steps.slice(r.steps.indexOf(s)+1).some(q=>q.i.z=='madarao'))w='官網寫 '+lm}
+else if(s.kd=='walk')t=`步行約 ${rm(s.m)}`;else if(s.kd=='flat')t=`走連絡滑道約 ${rm(s.m)}`;else t=`沿 ${nm} 往下約 ${rm(s.m)}${i.lv=='a'?'（上級）':i.lv=='i-a'?'（中～上級）':''}`;
 st.push({b:s.kd=='walk'?WK:badge(i),d:s.kd=='lift'?'纜車':rm(s.m),t,w})}
 st.push({b:to.t=='lift'?badge(to):`<span class="bd sq" style="--c:${to.t=='rest'?'var(--food)':'var(--fac)'}">${ic(to.t=='rest'?'食':to.c)}</span>`,d:r.w1>15?rm(r.w1):'到達',t:r.w1>15?`步行約 ${rm(r.w1)} 到 ${esc(tn)}`:`到達 ${esc(tn)}`});
 const k=Math.min(NAV.k||0,st.length-1),ar='<i class="na" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M2 2l6 6-6 6"/></svg></i>';
