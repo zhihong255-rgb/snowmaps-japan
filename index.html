@@ -121,6 +121,8 @@ details ul{margin:0 0 10px;padding-left:20px;color:var(--mute);font-size:14px}de
 .lv{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;color:#fff;font-weight:700;font-size:14px;background:var(--c)}
 .lv[data-a]{box-shadow:inset 0 0 0 1px #ffffff55}
 .stats{display:flex;gap:26px;margin:12px 0 0;flex-wrap:wrap}
+.now{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:10px 0 0;font-weight:700;font-size:15px;line-height:1.35}.now b{display:inline-flex;align-items:center;gap:7px}.now b::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--nc);flex:none}.now.ok{--nc:#1f9d55}.now.warn{--nc:#e08600}.now.off{--nc:#9a9a9a}.now.off b{color:var(--mute)}.now small{font-weight:400;color:var(--mute);font-size:13px}.now .rt{flex-basis:100%;font-weight:500;font-size:14px}.now.warn .rt{color:#b86b00}
+.nbh{font-size:14px;font-weight:700;color:var(--mute);margin:14px 0 2px}.nbn{font-size:13px;color:var(--mute);margin:2px 0 0}
 .stats div{font-size:13px;color:var(--mute);line-height:1.3}.stats b{display:block;font:700 25px/1.1 var(--num);color:var(--ink);font-variant-numeric:tabular-nums}
 .stats b small{font-size:15px;margin-left:2px}
 .note{margin:12px 0 0;padding-left:12px;border-left:3px solid var(--sel)}
@@ -177,7 +179,7 @@ a{color:inherit;text-underline-offset:3px}
 #oimg{display:none;position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none;transition:opacity .15s}
 #map.off #oimg{display:block}#map.off #gc{display:none}#map.off.busy #oimg{opacity:.72}#map.off{background:#f4f8fc}
 #map.plain #routes{display:none}.l.ghost{opacity:0!important}#map.off #legend{display:none}
-#obt{width:auto;min-width:62px;padding:0 10px;font-weight:700;font-size:15px;white-space:nowrap}#obt[aria-pressed=true]{background:var(--on);color:var(--onink)}
+#obt,#nby{width:auto;min-width:62px;padding:0 10px;font-weight:700;font-size:15px;white-space:nowrap}#obt[aria-pressed=true]{background:var(--on);color:var(--onink)}
 #ocr{position:absolute;z-index:1;left:12px;bottom:calc(6px + var(--sheet,0px));font-size:12px;color:#17211f;background:#ffffffd9;padding:2px 7px;border-radius:5px}#ocr[hidden],#omsg[hidden]{display:none}
 #omsg{position:absolute;z-index:3;left:50%;top:40%;transform:translate(-50%,-50%);width:min(300px,86%);background:#5a4300;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:var(--shade)}
 #loc .c{fill:currentColor;stroke:none}#loc[aria-pressed=true]{color:#1a73ff}#loc.fol{background:#1a73ff;color:#fff}
@@ -195,7 +197,7 @@ a{color:inherit;text-underline-offset:3px}
 <button id="here" hidden aria-live="polite"></button>
 <div id="zones"><select id="zsel" aria-label="分區"></select><details id="lay"><summary>圖層</summary><div id="layp" role="group" aria-label="顯示的圖層"></div></details></div>
 <a id="ocr" hidden target="_blank" rel="noopener"></a><div id="omsg" role="status" hidden>官方圖載入不了，先顯示手繪圖。官方圖要連線看過一次，之後離線才看得到。</div><div id="legend"></div>
-<div id="ctl"><button class="fab" id="obt">官方圖</button><button class="fab" id="loc" hidden aria-label="顯示我的位置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle class="c" cx="12" cy="12" r="2.4"/></svg></button><button class="fab" id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="fab" id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="fab" id="zfit" aria-label="看全圖"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div id="ctl"><button class="fab" id="obt">官方圖</button><button class="fab" id="nby" aria-label="附近的廁所和餐廳">附近</button><button class="fab" id="loc" hidden aria-label="顯示我的位置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle class="c" cx="12" cy="12" r="2.4"/></svg></button><button class="fab" id="zin" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="fab" id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="fab" id="zfit" aria-label="看全圖"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 </main>
 <section id="panel" aria-label="雪道與設施"><button id="grip" aria-expanded="false"><span></span></button><div id="scroll"><div id="det" aria-live="polite"></div><div id="rest0"><div id="info"></div><div id="find"><input id="q" type="search" placeholder="搜尋雪道、纜車、餐廳" aria-label="搜尋雪道、纜車、餐廳" autocomplete="off"><div id="kinds" role="group" aria-label="篩選"></div></div><div id="list"></div></div></div></section>
 </div>
@@ -240,12 +242,26 @@ const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
 const LH={akakura:{s:'赤倉官網「ゲレンデ」頁',u:'https://akakura-ski.com/gelande/',all:'8:30–16:30',p:'12/12–3/31',x:'官網只公布全場時間；各纜車每天的實際時間另外公布，常比這短，季初有些纜車停駛。',L:{L5:{h:'8:30–17:00',n:'17:00–21:00（12/19–3/14，有定休日）'}}},
 suginohara:{s:'王子飯店官網「リフト料金」頁',u:'https://www.princehotels.co.jp/ski/myoko/winter/lift/',all:'8:30–16:00',p:'12/19–3/28',x:'官網只公布全場時間，會依天候、日照調整。'},
 ikenotaira:{s:'Alpen Blick 官網',u:'https://alpenblick-resort.com/ski',all:'8:30–16:00',x:'官網只公布全場時間，會依天候調整。'},
-madarao:{s:'斑尾官網「2026-27 冬季シーズン営業予定」',u:'https://www.madarao.jp/11200',L:{L1:{h:'8:30–16:30',p:'12/12–3/28',n:'16:30–21:00（12/26–1/2、1/9、1/10）'},L2:{h:'8:30–16:15',p:'12/12–3/28',n:'16:30–20:30（12/26–1/2、1/9、1/10）'},LSQ:{h:'8:30–15:45',p:'12/19–3/28'},L3:{h:'9:30–15:45',p:'12/19–3/28'},L5:{h:'9:00–15:45',p:'12/26–1/3，1/9–2/28 週末'},L11:{h:'8:45–15:50',p:'12/19–3/22'},L12:{h:'8:45–15:50',p:'12/19–3/22'},L13:{h:'9:15–15:30',p:'看積雪開放，到 3/22'},L15:{h:'9:00–16:00',p:'12/19–3/22'}}},
+madarao:{s:'斑尾官網「2026-27 冬季シーズン営業予定」',u:'https://www.madarao.jp/11200',L:{L1:{h:'8:30–16:30',p:'12/12–3/28',n:'16:30–21:00（12/26–1/2、1/9、1/10）'},L2:{h:'8:30–16:15',p:'12/12–3/28',n:'16:30–20:30（12/26–1/2、1/9、1/10）'},LSQ:{h:'8:30–15:45',p:'12/19–3/28'},L3:{h:'9:30–15:45',p:'12/19–3/28'},L5:{h:'9:00–15:45',p:'12/26–1/3，1/9–2/28 週末'},L11:{h:'8:45–15:50',p:'12/19–3/22'},L12:{h:'8:45–15:50',p:'12/19–3/22'},L13:{h:'9:15–15:30',p:'看積雪開放，到 3/22'},L15:{h:'9:00–16:00',p:'12/19–3/22',r:'回 Tangram 側要搭這座'}}},
 tangram:{s:'Tangram 官網「運行状況」頁',u:'https://www.tangram.jp/ski/ski/lift.php',p:'12/19–3/28',x:'部分日期延長到 18:00（12/26–1/3、1/9–2/27 每週六、1/10、2/10–2/12、2/22），官網沒寫是哪幾座纜車。',L:{LT1:{h:'9:00–16:00',m:'通往斑尾的連絡道目前關閉。'},LT2:{m:'官網寫 2026-27 季準備中，時間未公布。'},LT3:{h:'8:30–16:30'},LT5:{h:'8:30–16:30',m:'之字形道 10:00 起。'},LT6:{h:'8:45–16:00',m:'官網寫 2026-27 季準備中。'}}}};
 const DEV=/[?&]dev=1(&|$)/.test(location.search);
 // Google 地圖：用官方搜尋網址，以日文店名加雪場名搜尋
 const GZ={akakura:'赤倉温泉スキー場',suginohara:'妙高杉ノ原スキー場',ikenotaira:'池の平温泉アルペンブリックスキー場',madarao:'斑尾高原',tangram:'タングラム斑尾'},gmap=i=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((i.ja||i.n).replace(/（.*?）/g,'')+' '+(GZ[R.id=='madarao'&&i.z=='tangram'?'tangram':R.id]||R.ja));
-const hrs=i=>{const g=LH[R.id=='madarao'&&i.z=='tangram'?'tangram':R.id];if(!g)return null;const o=g.L?.[i.id]||{};return{h:o.h||g.all,all:!o.h&&!!g.all,p:o.p||g.p,n:o.n,x:[o.m,g.x].filter(Boolean).join(' '),s:g.s,u:g.u}};
+const hrs=i=>{const g=LH[R.id=='madarao'&&i.z=='tangram'?'tangram':R.id];if(!g)return null;const o=g.L?.[i.id]||{};return{h:o.h||g.all,all:!o.h&&!!g.all,p:o.p||g.p,n:o.n,r:o.r,x:[o.m,g.x].filter(Boolean).join(' '),s:g.s,u:g.u}};
+// 纜車現在狀態：用日本時間對照官網公布的期間與時間（2026–27 季）；天候停駛不會知道
+const JST=()=>{const d=new Date(Date.now()+324e5);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:d.getUTCDay(),t:d.getUTCHours()*60+d.getUTCMinutes()}};
+const tm=s=>{const m=/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/.exec(s||'');return m?[m[1]*60+ +m[2],m[3]*60+ +m[4]]:null},hm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0'),dk=(m,d)=>(m>=7?m-7:m+5)*32+d;
+function dayOk(p,n){const r=[];let unk=false;for(const t of String(p||'').split(/[，,、]/)){const a=/(\d{1,2})\/(\d{1,2})\s*[–-]\s*(\d{1,2})\/(\d{1,2})/.exec(t),b=/^\s*(\d{1,2})\/(\d{1,2})\s*$/.exec(t);if(a)r.push([dk(+a[1],+a[2]),dk(+a[3],+a[4]),/週末/.test(t)]);else if(b)r.push([dk(+b[1],+b[2]),dk(+b[1],+b[2]),false]);else if(t.trim())unk=true}
+const k=dk(n.m,n.d),we=n.w==0||n.w==6;if(r.some(q=>k>=q[0]&&k<=q[1]&&(!q[2]||we)))return{ok:1,unk};if(unk||!r.length)return{ok:1,unk:1};return{ok:0,why:k<Math.min(...r.map(q=>q[0]))?'pre':k>Math.max(...r.map(q=>q[1]))?'post':'gap'}}
+function lnow(i){const g=i.t=='lift'&&hrs(i),n=JST();if(!g||(n.m>=7?n.y:n.y-1)!=2026)return null;const d=tm(g.h);if(!d)return null;const dy=dayOk(g.p,n),t=n.t,cv=[g.all&&'用全場時間',dy.unk&&'今天有沒有開看官網'].filter(Boolean),o=(c,x,y,e=[])=>({c,t:x,s:[y,...e].filter(Boolean).join('，')});
+if(!dy.ok)return o('off',{pre:'還沒開季',post:'本季已結束',gap:'今天不營業'}[dy.why],g.p?'期間 '+g.p:'');
+let ns=null;if(g.n){const nt=tm(g.n),pm=/（(.*)）/.exec(g.n),nd=dayOk(pm?pm[1]:'',n);if(nt&&nd.ok)ns={t:nt,unk:nd.unk}}
+const[a,b]=d,ret=g.r?(x,c)=>({...x,c:b-t<=60?'warn':x.c,r:`${g.r}，${hm(b)} 停${b-t<=60?`，還剩 ${b-t} 分鐘`:''}`}):x=>x;
+if(t<a)return o('off',`${hm(a)} 開始營業`,'',cv);
+if(t<b)return ret(b-t<=30?o('warn',`${b-t} 分鐘後停`,`${hm(b)} 停`,cv):o('ok','營業中',`${hm(b)} 停`,cv));
+if(ns&&t<ns.t[1]){const L=ns.t[1]-t,nc=ns.unk?['有定休日，看官網']:[];if(t>=ns.t[0])return L<=30?o('warn',`夜滑 ${L} 分鐘後停`,`${hm(ns.t[1])} 停`,nc):o('ok','夜滑營業中',`${hm(ns.t[1])} 停`,nc);return o('off','日間已停止',`夜滑 ${hm(ns.t[0])} 開`,nc)}
+return o('off','今天已停止',`${hm(b)} 停`,/延長/.test(g.x)?['部分日期有延長，看官網']:[])}
+const nowH=i=>{const s=lnow(i);return s?`<p class="now ${s.c}" id="now"><b>${esc(s.t)}</b>${s.s?`<small>${esc(s.s)}</small>`:''}${s.r?`<span class="rt">${esc(s.r)}</span>`:''}</p>`:''};
 const map=$('map'),world=$('world'),lab=$('lab'),panel=$('panel');
 const LV={b:'初級',i:'中級',a:'上級','b-i':'初～中級','i-a':'中～上級'},LC=v=>`var(--${v[v.length-1]})`,DA=v=>v[v.length-1]=='a'?' data-a':'';
 const KIND=[['all','全部'],['run','雪道'],['lift','纜車'],['rest','餐廳'],['fac','設施']];
@@ -255,7 +271,7 @@ const G=(d,x='')=>`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" s
 const IC={食:G('<path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 005 0V3M7 10v11M16.500 21V3c3 1 3.500 6 2.500 10h-2.500"/>'),廁:G('<circle cx="7" cy="4.500" r="1.800" fill="#fff"/><circle cx="17" cy="4.500" r="1.800" fill="#fff"/><path d="M5 9h4v6H5zM6 15v6M8 15v6M12 3v18M17 8.500l-3 7h6zM16 15.500V21M18 15.500V21"/>'),護:G('<path d="M12 4v16M4 12h16" stroke-width="6" stroke-linecap="butt"/>'),票:G('<path d="M3 7h18v3.500a1.800 1.800 0 000 3.500V17H3v-3a1.800 1.800 0 000-3.500zM15 8v1M15 12v1M15 16v1"/>'),校:G('<circle cx="14" cy="4" r="2" fill="#fff"/><path d="M4 16l16 5M12 8l-3 5 4 2-1 4M12 8l5 3"/>'),景:G('<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.500" fill="#fff"/>'),宿:G('<path d="M3 5v15M3 16h18v4M21 16v-3a3 3 0 00-3-3h-7v6"/><circle cx="7" cy="12" r="1.700"/>'),園:G('<circle cx="12" cy="6" r="3.300"/><circle cx="12" cy="15" r="5.500"/><path d="M12 13v0M12 17v0M5 10l-2-2M19 10l2-2"/>'),車:G('<path d="M4 5h16v12H4zM4 11h16M7 17v3M17 17v3M7.500 14v0M16.500 14v0"/>'),詢:G('<path d="M12 11v8M12 5.500v0" stroke-width="3.500"/>'),接:G('<path d="M3 8h17l-4-4M21 16H4l4 4"/>'),租:G('<path d="M8 3v11l-3 3v3h15v-3l-6-3V3z"/>')};const ic=c=>IC[c]||c;
 const LCOL=i=>R.lift[i.z]||R.lift['*'],LB=i=>R.ban.find(b=>b[0]==i.z)?.[4]||LCOL(i);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let R,items=[],byId={},sel=null,group=null,near=[],hov=null,kind='all',zone='all',query='',sheet='peek',full=false,V={s:1,x:0,y:0},W=0,H=0,anim=0,labels=[],fresh=true,s0=1;
+let NB=null,R,items=[],byId={},sel=null,group=null,near=[],hov=null,kind='all',zone='all',query='',sheet='peek',full=false,V={s:1,x:0,y:0},W=0,H=0,anim=0,labels=[],fresh=true,s0=1;
 // ---------- 幾何
 const cum=p=>{let a=[0];for(let i=1;i<p.length;i++)a.push(a[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return a};
 function at(p,c,d){let i=1;while(i<c.length-1&&c[i]<d)i++;const L=c[i]-c[i-1]||1,t=(d-c[i-1])/L,a=p[i-1],b=p[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]}
@@ -330,8 +346,9 @@ const S=(x,y)=>[x*V.s+V.x,y*V.s+V.y],on=(x,y,p=0)=>x>-20-p&&x<W+20+p&&y>-20-p&&y
 const rich=V.s>s0*1.25||kind=='fac'||query!=''||plain();
 let pins=items.filter(i=>(i.t=='rest'||i.t=='fac')&&(i==sel||group?.includes(i)||shown(i)&&(i.t=='rest'||i.c=='宿'||i.c=='接'||i.c=='廁'||rich)));
 pins.sort((a,b)=>(b==sel)-(a==sel)||(a.t=='fac')-(b.t=='fac')||(b.score||0)-(a.score||0));
-const cl=[];for(const i of pins){const[x,y]=S(i.x,i.y);const c=cl.find(c=>Math.hypot(c.sx-x,c.sy-y)<ps*.86);if(c)c.l.push(i);else cl.push({sx:x,sy:y,l:[i]})}
-for(const c of cl){if(!on(c.sx,c.sy))continue;const i=c.l[0],food=c.l.some(q=>q.t=='rest'),a=c.l.includes(sel)||group&&c.l.some(q=>group.includes(q));box.push([c.sx,c.sy,ps+4,ps+4]);out.push({x:i.x,y:i.y,cls:'pin'+(food?' food':'')+(a?' on':plain()?' ghost':''),h:`<u>${ic(food?'食':i.c)}${c.l.length>1?`<em>${c.l.length}</em>`:''}</u>`,pin:c.l,z:a?9:3})}
+const cl=[];for(const i of pins){const[x,y]=S(i.x,i.y),ty=i.c=='廁'?'w':'f';const c=cl.find(c=>c.ty==ty&&Math.hypot(c.sx-x,c.sy-y)<ps*.86);if(c)c.l.push(i);else cl.push({sx:x,sy:y,l:[i],ty})}
+for(const c of cl)if(c.ty=='w'){const q=cl.find(q=>q.ty!='w'&&Math.hypot(q.sx-c.sx,q.sy-c.sy)<ps*.95);if(q){let dx=c.sx-q.sx,dy=c.sy-q.sy,L=Math.hypot(dx,dy);if(L<1){dx=1;dy=0;L=1}c.sx=q.sx+dx/L*ps*.95;c.sy=q.sy+dy/L*ps*.95}}
+for(const c of cl){if(!on(c.sx,c.sy))continue;const i=c.l[0],food=c.l.some(q=>q.t=='rest'),a=c.l.includes(sel)||group&&c.l.some(q=>group.includes(q));box.push([c.sx,c.sy,ps+4,ps+4]);out.push({x:(c.sx-V.x)/V.s,y:(c.sy-V.y)/V.s,cls:'pin'+(food?' food':'')+(a?' on':plain()?' ghost':''),h:`<u>${ic(food?'食':i.c)}${c.l.length>1?`<em>${c.l.length}</em>`:''}</u>`,pin:c.l,z:a?9:3})}
 const F=m?14:13,L0=n.t-8,ok=(x,y,w,h)=>x>w/2+2&&x<W-w/2-2&&y>L0&&y<H-n.b&&!hit(x,y,w,h);
 const main=i=>i.segs.reduce((a,b)=>cum(b.p).at(-1)>cum(a.p).at(-1)?b:a);
 const cls=i=>i.t=='lift'?(R.ban.length?'':'sq')+(LCOL(i)=='#f6c500'?' dk':''):R.shape?{i:'sq',a:'dia',b:''}[i.lv.at(-1)]:'',col=i=>i.t=='lift'?LB(i):`var(--${i.lv.at(-1)})`;
@@ -357,7 +374,7 @@ let bp=null,bd=pr;for(const l of labels)if(l.pin){const d=Math.hypot(l.x*V.s+V.x
 if(bp&&!(plain()&&c[0]&&c[0][0]<bd*.6&&bd>8))return{pin:bp.pin,near:not()};
 const m=map.getBoundingClientRect(),g=touch?4:1;for(const l of labels)if(l.it){if(l.w){const dx=px-l.x*V.s-V.x,dy=py-l.y*V.s-V.y,u=dx*Math.cos(l.a)+dy*Math.sin(l.a),v=dy*Math.cos(l.a)-dx*Math.sin(l.a);if(Math.abs(u)<l.w/2+g&&Math.abs(v)<l.hh/2+g)return{it:l.it,near:not(l.it)};continue}const r=l.el.getBoundingClientRect();if(px>=r.left-m.left-g&&px<=r.right-m.left+g&&py>=r.top-m.top-g&&py<=r.bottom-m.top+g)return{it:l.it,near:not(l.it)}}
 const f=c[0]?.[1]||ar[0];return f?{it:f,near:[...bp?bp.pin:[],...not(f)].slice(0,6)}:null}
-function choose(i,o={}){if(i||o.group)ME?.free();sel=i;group=o.group||null;near=o.near||[];if(!i&&!group)near=[];hov=null;full=false;detail();setSheet(i||group?'sel':o.keep||'peek');
+function choose(i,o={}){NB=o.nb||null;if(i||o.group)ME?.free();sel=i;group=o.group||null;near=o.near||[];if(!i&&!group)near=[];hov=null;full=false;detail();setSheet(i||group?'sel':o.keep||'peek');
 if(o.fly&&i&&pts(i).length){const p=pts(i);if(p.length==1)go({s:Math.max(V.s,.9),...(s=>{const n=inset();return{x:W/2-p[0][0]*s,y:n.t+(H-n.t-n.b)/2-p[0][1]*s}})(Math.max(V.s,.9))});else go(fitTo(bounds([i]),1.9,mq.matches?14:50))}
 else if(i||group){const a=pts(i||group[0]),n=inset(),vis=a.filter(p=>{const x=p[0]*V.s+V.x,y=p[1]*V.s+V.y;return x>0&&x<W&&y>n.t&&y<H-n.b}).length/a.length;if(vis<.35){const b=bounds(i?[i]:group),f=fitTo(b,V.s,20);go(a.length==1?{s:V.s,x:f.x,y:f.y}:f)}else settle()}else settle();save()}
 const P=new Map();let down=null,pinch=null,last=0,lastPt=null,vel=null;
@@ -408,12 +425,12 @@ fix(g.o[0]+(A[1]+(B[1]-A[1])*f+b)/g.o[3],g.o[1]+(A[0]+(B[0]-A[0])*f+a)/g.o[2],14
 bt.hidden=false;bt.onclick=()=>{if(!on)start();else if(!follow){follow=true;if(R.id!=RID&&pos){open(RID);location.hash=RID}if(sel||group)choose(null);center();ui()}else stop()};
 chip.onclick=()=>{if(!on)return void(chip.hidden=true);if(!res)return;if(R.id!=RID){open(RID);location.hash=RID}if(res.area)choose(it(res.area));else if(res.i)choose(it(res.i),{near:res.alt?[it(res.alt.i)]:[]});else center()};
 document.addEventListener('visibilitychange',()=>{if(!on||demo)return;if(document.hidden)unwatch();else{watch();text()}});ui();
-return{place,free(){if(follow){follow=false;ui()}},html:()=>`<li>定位：雪道與纜車經緯度來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a>（ODbL），再對到這張圖上。${{akakura:'中央滑降道下半段與部分連絡道沒有資料，為推定或顯示成附近的線；相鄰的赤倉觀光不在範圍內。',suginohara:'D3 三田原連絡初學者線沒有資料，會顯示成附近的線。',ikenotaira:'12 號側邊樹林道與 16 號要雪場沒有資料；10 號為推定。',madarao:'烏托邦道、初學者 B 道與天空之愛線為推定；蘋果地沒有資料。'}[R.id]}位置只在你的手機上計算，不會上傳。</li>`}})();
+return{place,here:()=>on&&pos&&R?.id==RID&&!(res?.off&&res.dm>250)?pos:null,free(){if(follow){follow=false;ui()}},html:()=>`<li>定位：雪道與纜車經緯度來自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 貢獻者</a>（ODbL），再對到這張圖上。${{akakura:'中央滑降道下半段與部分連絡道沒有資料，為推定或顯示成附近的線；相鄰的赤倉觀光不在範圍內。',suginohara:'D3 三田原連絡初學者線沒有資料，會顯示成附近的線。',ikenotaira:'12 號側邊樹林道與 16 號要雪場沒有資料；10 號為推定。',madarao:'烏托邦道、初學者 B 道與天空之愛線為推定；蘋果地沒有資料。'}[R.id]}位置只在你的手機上計算，不會上傳。</li>`}})();
 if('serviceWorker'in navigator&&GEO&&location.protocol.startsWith('http')){let ok=null;const show=()=>{const e=$('offl');if(e)e.textContent=ok==null?' Downloading offline map…':ok?' Offline map ready, works without signal.':' Offline map download failed. Stay online and reopen the page.'};window.__offl=show;const chk=async()=>{if(ok)return;try{ok=!!await caches.match('./index.html',{ignoreSearch:true})}catch(x){ok=false}show()};setTimeout(chk,45e3);
 navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async r=>{const u=()=>{try{r.active?.postMessage({cache:performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(n))})}catch(x){}};try{await document.fonts?.ready}catch(x){}u();setTimeout(u,6e3);await chk()}).catch(()=>{ok=false;show()})}
 // ---------- 面板
 function badge(i){const L=i.t=='lift',c=L?LB(i):i.t=='rest'?'var(--food)':i.t=='fac'?'var(--fac)':LC(i.lv),ru=i.t=='run'||i.t=='conn';return`<span class="bd${L&&!R.ban.length||!L&&!ru||R.shape&&ru&&i.lv=='i'?' sq':''}" style="--c:${c}${L&&LCOL(i)=='#f6c500'?';color:#111':''}"${i.lv?DA(i.lv):''}>${ru||L?esc(i.code||{b:'初',i:'中',a:'上'}[i.lv.at(-1)]):ic(i.c)}</span>`}
-const meta=i=>i.t=='run'?LV[i.lv]+(i.k?'・樹林粉雪區':''):i.t=='lift'?i.kind:i.t=='rest'?(i.sig?i.sig.split('、').slice(0,2).join('、'):i.ja):FN[i.c]||'';
+const meta=i=>i.t=='run'?(i.ng?'非壓雪區':LV[i.lv]+(i.k?'・樹林粉雪區':'')):i.t=='lift'?(s=>s?s.t+(s.s?'，'+s.s.split('，')[0]:''):i.kind)(lnow(i)):i.t=='rest'?(i.sig?i.sig.split('、').slice(0,2).join('、'):i.ja):FN[i.c]||'';
 const m=n=>n?n.toLocaleString('en-US')+' m':'';
 const row=i=>`<button class="row" data-i="${i.id}">${badge(i)}<span><strong>${esc(i.n)}</strong><small>${esc(meta(i))}</small></span><span class="m">${i.t=='rest'?(i.score?i.score+' 分':''):m(i.len)}</span></button>`;
 function list(){const q=items.filter(i=>i.t!='conn'&&(query||inZone(i))&&shown(i));let h='';for(const[k,n]of KIND.slice(1)){const l=q.filter(i=>i.t==k);if(l.length)h+=`<p class="grp">${n} ${l.length}</p>`+l.map(row).join('')}
@@ -421,9 +438,10 @@ $('list').innerHTML=h||`<p class="none">找不到「${esc(query)}」。試試別
 function detail(){const i=sel,d=$('det');$('info').hidden=!!(i||group);if(!i&&!group){d.innerHTML='';d.hidden=true;return}d.hidden=false;
 const X='<button class="x" id="dx" aria-label="關閉"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button>';
 const nb=near.length?`<div class="near"><p>點到的地方還有</p><div>${near.map(n=>`<button data-i="${n.id}">${badge(n)}${esc(n.n)}</button>`).join('')}</div></div>`:'';
+if(!i&&NB){const dm=v=>v<1e3?Math.round(v/10)*10+'<small>m</small>':(v/1e3).toFixed(1)+'<small>km</small>',r=q=>row(q[0]).replace(/<span class="m">[^]*?<\/span><\/button>$/,`<span class="m">${dm(q[1])}</span></button>`);d.innerHTML=`<div class="top"><div><h2>${NB.me?'離你最近':'離畫面中心最近'}</h2><p class="nbn">直線距離，實際要沿雪道走${NB.me?'':'。開定位就改從你的位置算'}</p></div>${X}</div><p class="nbh">廁所</p>`+(NB.w.length?NB.w.map(r).join(''):'<p class="nbn">這座雪場的圖上沒有標廁所，餐廳和休息處通常有。</p>')+`<p class="nbh">餐廳</p>`+NB.r.map(r).join('');return}
 if(!i){d.innerHTML=`<div class="top"><div><h2>這裡有 ${group.length} 個地點</h2></div>${X}</div>`+group.map(row).join('')+nb;return}
 const z=R.zones.find(z=>z[0]==i.z)?.[1]||'',tag=i.ng?'<span class="lv" style="--c:#b5533f">非壓雪</span>':i.t=='run'||i.t=='conn'?`<span class="lv" style="--c:${LC(i.lv)}"${DA(i.lv)}>${LV[i.lv]}</span>`:i.t=='lift'?`<span class="lv" style="--c:${LB(i)}${LCOL(i)=='#f6c500'?';color:#111':''}">纜車</span>`:i.t=='rest'?`<span class="lv" style="--c:var(--food)">餐廳</span>`:`<span class="lv" style="--c:var(--fac)">${FN[i.c]}</span>`;
-let h=`<div class="top"><div><div class="nm">${tag}<div class="nt"><h2>${esc(i.t=='run'&&i.code?i.code+' ':'')}${esc(i.n)}</h2>${i.ja&&i.ja!=i.n?`<p class="sub" lang="ja">${esc(i.ja)}</p>`:''}</div>${z?`<span class="zn">${esc(z)}</span>`:''}</div></div>${X}</div>`;
+let h=`<div class="top"><div><div class="nm">${tag}<div class="nt"><h2>${esc(i.t=='run'&&i.code?i.code+' ':'')}${esc(i.n)}</h2>${i.ja&&i.ja!=i.n?`<p class="sub" lang="ja">${esc(i.ja)}</p>`:''}</div>${z?`<span class="zn">${esc(z)}</span>`:''}</div></div>${X}</div>`+nowH(i);
 const st=[];const lh=i.t=='lift'?hrs(i):null;if(i.t=='lift')st.push(['編號',esc(i.code)],['型式',esc(i.kind.split('・')[0]),'xs']);if(i.len)st.push(['長度',i.len.toLocaleString('en-US')+'<small>m</small>']);if(lh)st.push(['營業時間'+(lh.all?'（全場）':''),lh.h?esc(lh.h):'<small>未公布</small>']);if(i.t=='run'&&!i.ng){const sl=(v,e)=>v?(e?'<small>約 </small>':'')+v+'°':'<small>未公布</small>';st.push(['平均坡度'+(i.avgE?'（估算）':''),sl(i.avg,i.avgE)],['最大坡度'+(i.maxE?'（估算）':''),sl(i.max,i.maxE)])}if(i.score)st.push(['推薦度',i.score+'<small>/100</small>','xs']);
 if(st.length)h+=`<div class="stats">${st.map(s=>`<div${s[2]?` class="${s[2]}"`:''}><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>`;
 let m='';
@@ -438,6 +456,11 @@ const snap=k=>k=='peek'?64:k=='open'?Math.round(innerHeight*.72):0;
 function setSheet(k){sheet=k;if(k!='sel')full=false;const g=$('grip'),fs=k=='sel'&&full&&!!sel;panel.classList.toggle('sel',k=='sel');panel.classList.toggle('full',fs);g.setAttribute('aria-expanded',k=='sel'&&sel?fs:k!='peek');if(k=='sel'&&sel)g.setAttribute('aria-label',fs?'收合成小視窗':'展開完整資訊');else g.removeAttribute('aria-label');if(k=='sel')$('scroll').scrollTop=0;
 if(mq.matches){let h=snap(k);if(k=='sel')h=fs?Math.min(Math.round(innerHeight*.86),30+4+$('det').offsetHeight+24):Math.min(Math.round(innerHeight*.46),30+4+$('det').offsetHeight+12);panelH=h;panel.style.setProperty('--h',h+'px');map.style.setProperty('--sheet',Math.min(h,innerHeight*.5)+'px')}else{panelH=0;map.style.setProperty('--sheet','0px')}list()}
 function expand(on){full=on;setSheet('sel')}
+// 附近：最近的廁所和餐廳，有定位用你的位置，沒有就用畫面中心；距離用纜車官方長度換算，是直線距離
+const MPU={},mpu=()=>MPU[R.id]??=(r=>r[r.length>>1]||1)(items.filter(i=>i.t=='lift'&&i.len&&i.segs?.length).map(i=>i.len/Math.max(...i.segs.map(s=>cum(s.p).at(-1)))).sort((a,b)=>a-b));
+function nearby(){const me=ME?.here?.(),n=inset(),o=me||[(W/2-V.x)/V.s,(n.t+(H-n.t-n.b)/2-V.y)/V.s],k=mpu(),top=f=>items.filter(f).map(i=>[i,Math.hypot(i.x-o[0],i.y-o[1])*k]).sort((a,b)=>a[1]-b[1]).slice(0,3),nb={me:!!me,w:top(i=>i.t=='fac'&&i.c=='廁'),r:top(i=>i.t=='rest')};choose(null,{group:[...nb.w,...nb.r].map(q=>q[0]),nb})}
+$('nby').onclick=()=>nearby();
+setInterval(()=>{const e=$('now');if(e&&sel?.t=='lift')e.outerHTML=nowH(sel)||''},3e4);
 {const g=$('grip'),T=8;let y0=null,h0,mv,cap,pid,swiped=false;
 panel.addEventListener('pointerdown',e=>{if(!mq.matches||y0!=null||e.button)return;const onG=g.contains(e.target);if(!onG&&!(sheet=='sel'&&sel&&!full))return;y0=e.clientY;h0=panel.offsetHeight;mv=0;pid=e.pointerId;cap=onG;if(onG)g.setPointerCapture(pid)});
 panel.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!=pid)return;mv=y0-e.clientY;if(!cap){if(Math.abs(mv)<T)return;try{panel.setPointerCapture(pid)}catch(x){}cap=true}panel.classList.add('nt');panel.style.setProperty('--h',Math.max(40,Math.min(innerHeight*.86,h0+mv))+'px')});
