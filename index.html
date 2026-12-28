@@ -116,6 +116,7 @@ details ul{margin:0 0 10px;padding-left:20px;color:var(--mute);font-size:14px}de
 .x{width:44px;height:44px;border-radius:10px;background:var(--fill);display:grid;place-items:center}
 .x svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .tags{display:flex;gap:6px;align-items:center;margin:0 0 6px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px}.nm h2{font-size:21px}.nm .zn{font-size:14px;color:var(--mute)}.nm .lv{flex:none}
 .lv{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;color:#fff;font-weight:700;font-size:14px;background:var(--c)}
 .lv[data-a]{box-shadow:inset 0 0 0 1px #ffffff55}
 .stats{display:flex;gap:26px;margin:12px 0 0;flex-wrap:wrap}
@@ -423,7 +424,7 @@ const X='<button class="x" id="dx" aria-label="關閉"><svg viewBox="0 0 18 18">
 const nb=near.length?`<div class="near"><p>點到的地方還有</p><div>${near.map(n=>`<button data-i="${n.id}">${badge(n)}${esc(n.n)}</button>`).join('')}</div></div>`:'';
 if(!i){d.innerHTML=`<div class="top"><div><h2>這裡有 ${group.length} 個地點</h2></div>${X}</div>`+group.map(row).join('')+nb;return}
 const z=R.zones.find(z=>z[0]==i.z)?.[1]||'',tag=i.t=='run'||i.t=='conn'?`<span class="lv" style="--c:${LC(i.lv)}"${DA(i.lv)}>${LV[i.lv]}</span>`:i.t=='lift'?`<span class="lv" style="--c:${LB(i)}${LCOL(i)=='#f6c500'?';color:#111':''}">纜車</span>`:i.t=='rest'?`<span class="lv" style="--c:var(--food)">餐廳</span>`:`<span class="lv" style="--c:var(--fac)">${FN[i.c]}</span>`;
-let h=`<div class="top"><div><div class="tags">${tag}<span>${esc(z)}</span></div><h2>${esc(i.t=='run'&&i.code?i.code+' ':'')}${esc(i.n)}</h2>${i.ja&&i.ja!=i.n?`<p class="sub" lang="ja">${esc(i.ja)}</p>`:''}</div>${X}</div>`;
+let h=`<div class="top"><div><div class="nm">${tag}<h2>${esc(i.t=='run'&&i.code?i.code+' ':'')}${esc(i.n)}</h2>${z?`<span class="zn">${esc(z)}</span>`:''}</div>${i.ja&&i.ja!=i.n?`<p class="sub" lang="ja">${esc(i.ja)}</p>`:''}</div>${X}</div>`;
 const st=[];if(i.t=='lift')st.push(['編號',esc(i.code)],['型式',esc(i.kind.split('・')[0])]);if(i.len)st.push(['長度',i.len.toLocaleString('en-US')+'<small>m</small>']);if(i.t=='run'){const sl=(v,e)=>v?(e?'<small>約 </small>':'')+v+'°':'<small>未公布</small>';st.push(['平均坡度'+(i.avgE?'（估算）':''),sl(i.avg,i.avgE)],['最大坡度'+(i.maxE?'（估算）':''),sl(i.max,i.maxE)])}if(i.score)st.push(['推薦度',i.score+'<small>/100</small>','xs']);
 if(st.length)h+=`<div class="stats">${st.map(s=>`<div${s[2]?` class="${s[2]}"`:''}><b>${s[1]}</b>${s[0]}</div>`).join('')}</div>`;
 let m='';
