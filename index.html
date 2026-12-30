@@ -383,12 +383,14 @@ if(o.fly&&i&&pts(i).length){const p=pts(i);if(p.length==1)go({s:Math.max(V.s,.9)
 else if(NB)settle();else if(i||group){const a=pts(i||group[0]),n=inset(),vis=a.filter(p=>{const x=p[0]*V.s+V.x,y=p[1]*V.s+V.y;return x>0&&x<W&&y>n.t&&y<H-n.b}).length/a.length;if(vis<.35){const b=bounds(i?[i]:group),f=fitTo(b,V.s,20);go(a.length==1?{s:V.s,x:f.x,y:f.y}:f)}else settle()}else settle();save()}
 const P=new Map();let down=null,pinch=null,last=0,lastPt=null,vel=null;
 const loc=e=>{const r=map.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+// 點選後面板會升起、按鈕會移位；不擋掉的話，瀏覽器補送的 click 會按到移到手指下的按鈕
+map.addEventListener('touchstart',e=>{if(!e.target.closest('button,a,input,label,dialog,#zones'))e.preventDefault()},{passive:false});
 map.addEventListener('pointerdown',e=>{if(e.target.closest('button,#zones'))return;cancelAnimationFrame(anim);clearTimeout(st);map.setPointerCapture(e.pointerId);P.set(e.pointerId,loc(e));if(P.size==1)down={p:loc(e),v:{...V},m:0};else{ME?.free();down&&(down.m=99);const[a,b]=[...P.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2],v:{...V}}}});
 let raf=0;map.addEventListener('pointermove',e=>{const q=loc(e);if(!P.has(e.pointerId)){if(e.pointerType=='mouse'&&!e.target.closest('button,#zones'))hover(q);return}
 P.set(e.pointerId,q);if(P.size>1&&pinch){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2],s=Math.max(smin(),Math.min(4,pinch.v.s*d/pinch.d)),k=s/pinch.v.s;V=clamp({s,x:c[0]-(pinch.c[0]-pinch.v.x)*k,y:c[1]-(pinch.c[1]-pinch.v.y)*k})}
 else if(down){const dx=q[0]-down.p[0],dy=q[1]-down.p[1];down.m=Math.max(down.m,Math.hypot(dx,dy));if(down.m<7)return;map.classList.add('drag');ME?.free();V=clamp({s:V.s,x:down.v.x+dx,y:down.v.y+dy})}
 cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)});
-function up(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);map.classList.remove('drag');if(P.size){pinch=null;down={p:[...P.values()][0],v:{...V},m:99};return}
+function up(e){if(!P.has(e.pointerId))return;$('q').blur();P.delete(e.pointerId);map.classList.remove('drag');if(P.size){pinch=null;down={p:[...P.values()][0],v:{...V},m:99};return}
 const d=down;down=pinch=null;if(e.type=='pointercancel'||!d)return settle();if(d.m>=7)return settle();const q=loc(e),t=performance.now();
 if(t-last<300&&lastPt&&Math.hypot(q[0]-lastPt[0],q[1]-lastPt[1])<30){last=0;return zoomAt(1.9,q[0],q[1],260)}last=t;lastPt=q;
 if(NAV){if(!NAV.pick)return settle();const h=pick(q[0],q[1],e.pointerType!='mouse'),it=h?.pin?h.pin[0]:h?.it;return it&&it!=NAV.to?navSet(it):settle()}const h=pick(q[0],q[1],e.pointerType!='mouse');if(!h)return choose(null);if(h.pin)return h.pin.length>1?choose(null,{group:h.pin,near:h.near}):choose(h.pin[0],{near:h.near});choose(h.it,{near:h.near})}
